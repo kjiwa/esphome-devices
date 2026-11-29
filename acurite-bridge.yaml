@@ -104,8 +104,7 @@ binary_sensor:
           name: "Freezer Sensor Battery Level"
           device_id: kitchen_device_id
 
-# An AcuRite entity holds its last value until its timeout, then reads unknown.
-# The freezer's is longer because its readings arrive less often.
+# The freezer's timeout is longer because its readings arrive less often.
 sensor:
   - platform: uptime
     name: Uptime

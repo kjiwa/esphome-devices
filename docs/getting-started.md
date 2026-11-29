@@ -81,7 +81,9 @@ controllers share one set of three keys. For a device that is already in Home
 Assistant, keep its existing API encryption key, or enter the new key again
 in Home Assistant. To rotate a value, generate a new one and flash the
 device again. A changed OTA password may need a USB flash
-first (unverified).
+first (unverified). The AcuRite bridge updates over Wi-Fi with its API
+encryption key: to change that key, add `old_key:` with the previous value
+under `encryption:` in the file's `ota:` block for that one install.
 
 ## Check a device file
 

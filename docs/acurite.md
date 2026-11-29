@@ -92,7 +92,8 @@ The current file lists three sensors:
 - `0x01ef`: temperature, battery, named Freezer in Home Assistant.
 
 Replace these IDs and names with yours. For each sensor, change the `device`
-value in both blocks, and rename the entities. The `device_id` lines place
+value in both blocks, rename the entities, and give each temperature and
+humidity entry a `timeout` filter. The `device_id` lines place
 entities in the "Kitchen Device" group; change the `areas` and `devices`
 block near the top if your sensors live elsewhere. The component's README
 shows entries for rain, wind, lightning and other sensor types.
@@ -138,11 +139,11 @@ generate them.
 
 ## Check it worked
 
-The device appears in Home Assistant under the area "Kitchen". Each sensor in
-the list shows a temperature entity, and the mini freezer sensor also shows
-humidity. A sensor's entity updates when two readings in a row from that sensor
-agree, and reads unknown once none has arrived within the `timeout` the config
-gives it.
+The device appears in Home Assistant under the area "Kitchen", with Uptime and
+Wi-Fi signal entities for the board. Each sensor in the list shows a
+temperature entity, and the mini freezer sensor also shows humidity. Such an
+entity updates when two readings in a row from its sensor agree, and reads
+unknown once no update has happened within the `timeout` the config gives it.
 
 Battery entities come from the `binary_sensor` block, for example
 "Refrigerator Sensor Battery Level". On means the battery is low.
@@ -167,11 +168,13 @@ Battery entities come from the `binary_sensor` block, for example
 
 **Fix:** Fit the antenna. Move a sensor close to the board. Check the board is the 433 MHz variant.
 
-### Entities stay unavailable
+### A temperature or humidity entity reads unknown
 
-**Likely cause:** The IDs in the file do not match your sensors.
+**Likely cause:** The ID in the file does not match the sensor, or nothing has
+been decoded within the timeout: a weak battery, range or interference.
 
-**Fix:** Read the IDs from the log and edit the lists.
+**Fix:** Read the IDs from the log and edit the lists. If the ID is right,
+replace the sensor's battery or move the board.
 
 ### Readings drop out when Wi-Fi is busy
 
