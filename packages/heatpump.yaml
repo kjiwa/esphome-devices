@@ -301,7 +301,7 @@ interval:
           bool is_off = id(hp).mode == climate::CLIMATE_MODE_OFF;
 
           // The first tick runs at boot, before the unit has been read. Its mode then
-          // reads as the default Off and a Heat command would carry the default 88 F.
+          // reads as the default Off, whatever the unit is doing.
           if (std::isnan(id(hp).target_temperature)) return;
 
           if (id(guard_holding) && is_off && (!switches_on || feed_lost)) {
