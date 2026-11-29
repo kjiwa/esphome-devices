@@ -79,9 +79,10 @@ Paste each output into `secrets.yaml`, one value per key. All heat pump
 controllers share one set of two keys. For a device that is already in Home
 Assistant, keep its existing API encryption key, or enter the new key again
 in Home Assistant. To rotate a value, generate a new one and flash the
-device again. Wi-Fi updates use the API encryption key: to change it, add
-`old_key:` with the previous value under `encryption:` in the file's `ota:`
-block for that one install.
+device again. Wi-Fi updates use the API encryption key. To change it, keep the
+previous value in `secrets.yaml` under another name, add `old_key: !secret`
+with that name under `ota:` `encryption:` for that one install, then remove
+both. For heat pumps that block is in `packages/heatpump.yaml`.
 
 ## Check a device file
 

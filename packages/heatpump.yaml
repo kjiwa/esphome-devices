@@ -247,7 +247,8 @@ script:
     then:
       - lambda: |-
           // A setpoint changed during a hold decides when the hold ends.
-          if (id(hp).mode != climate::CLIMATE_MODE_HEAT && !id(guard_holding)) return;
+          bool held_off = id(guard_holding) && id(hp).mode == climate::CLIMATE_MODE_OFF;
+          if (id(hp).mode != climate::CLIMATE_MODE_HEAT && !held_off) return;
           float observed_f = std::round(id(hp).target_temperature * 9.0 / 5.0 + 32);
           if (std::isnan(observed_f)) return;
           if (std::isnan(id(intent_setpoint_f)) || observed_f != id(written_target_f)) {
@@ -274,6 +275,8 @@ script:
 # The first send after an outage, with a full hour of own-sensor readings and a
 # fresh room reading, moves the learned gap a fraction of the way toward the
 # measured difference, within gap_drift_limit_f of the configured heat_gap_f.
+# A sample is ignored when it moves the gap against the room's error, or when the
+# shifted target sat at the unit's 61 F floor.
 interval:
   - interval: 1min
     then:
@@ -295,6 +298,7 @@ interval:
                 id(last_gap_sample_f) = sample_f;
                 // A sample that moves the shift against the room's error came from a head
                 // that was not regulating.
+                if (std::round(id(intent_setpoint_f) + id(learned_gap_heat_f)) < 61) return;
                 float error_f = room_f - id(intent_setpoint_f);
                 if ((error_f > 1 && sample_f > id(learned_gap_heat_f)) ||
                     (error_f < -1 && sample_f < id(learned_gap_heat_f))) return;

@@ -137,11 +137,11 @@ A working controller shows these:
   code. On the three installed units (one outdoor unit), the living room's
   Input power and Energy matched the whole outdoor unit's, and the other two
   read about 3 W with a flat Energy counter while heating, measured over a day
-  with all three rooms heating at times. Error code read
-  `Error 0x80 sub 0x00` on all three units with nothing wrong; its meaning is
-  unverified.
-- A Room thermometer switch, a Room thermometer in use sensor, and Remote
-  setpoint and Heat gap diagnostic sensors in °F; see
+  with all three rooms heating at times. Error code reads `No Error` on all
+  three units.
+- A Room thermometer switch, a Room thermometer in use sensor, a Guard holding
+  sensor, and Remote setpoint, Heat gap and Last gap sample diagnostic sensors
+  in °F; see
   [Use a room thermometer](#use-a-room-thermometer).
 - A Wi-Fi signal that holds with the cover on and with it off. If it drops out
   with the cover on, reposition the controller inside the cavity.
@@ -200,7 +200,8 @@ the room reading is one sample. Heat gap moves 0.2 of the way toward it, and
 stays within 1.5 °F of `heat_gap_f`. The sample is ignored when the room is
 more than 1 °F off the setpoint and the sample would move the shift the wrong
 way; Last gap sample shows it either way. A target change during the outage
-discards the readings. Heat gap survives a flash, and a reboot during an
+discards the readings, and no sample is taken while the shifted target sits at
+the unit's 61 °F floor. Heat gap survives a flash, and a reboot during an
 outage keeps the shifted target.
 
 The Overshoot guard switch (off by default, and only active while Room
