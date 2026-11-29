@@ -298,9 +298,9 @@ configuration, except where the text reports a measurement.
 
 ### Log shows `with timeout?: YES`
 
-**Likely cause:** No answer from the heat pump: a loose cable, or a unit without CN105 support. A cold-boot UART issue is also described in the firmware README.
+**Likely cause:** No answer from the heat pump: a loose cable, or a unit without CN105 support.
 
-**Fix:** Reseat the cable at both ends with the unit off at the breaker. Read the WARNING at the top of the [firmware README](https://github.com/echavet/MitsubishiCN105ESPHome).
+**Fix:** Reseat the cable at both ends with the unit off at the breaker.
 
 ### Weak or dropping Wi-Fi
 

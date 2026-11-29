@@ -53,7 +53,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/echavet/MitsubishiCN105ESPHome
-      ref: 2026.5.1
+      ref: 2026.11.1
 
 uart:
   id: HP_UART
