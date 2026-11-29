@@ -31,10 +31,10 @@ jobs:
       - name: Install ESPHome
         run: pip install -r requirements.txt
 
-      - name: Validate configurations
+      - name: Compile configurations
         run: |
           cp secrets.example.yaml secrets.yaml
-          for f in heatpump-*.yaml acurite-bridge.yaml; do esphome -q config "$f" > /dev/null || { esphome config "$f"; exit 1; }; done
+          for f in heatpump-*.yaml acurite-bridge.yaml; do esphome compile "$f" || exit 1; done
 
   privacy:
     uses: kjiwa/.github/.github/workflows/privacy.yml@main
