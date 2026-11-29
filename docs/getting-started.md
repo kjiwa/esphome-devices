@@ -60,7 +60,7 @@ starts its fallback hotspot.
 - `heatpump_api_encryption_key`: used by heat pump controllers. Generated, see below.
 - `heatpump_ota_password`, `heatpump_ap_password`: used by heat pump controllers. Generated, see below.
 - `acurite_api_encryption_key`: used by AcuRite bridge. Generated, see below.
-- `acurite_ota_password`, `acurite_ap_password`: used by AcuRite bridge. Generated, see below.
+- `acurite_ap_password`: used by AcuRite bridge. Generated, see below.
 
 An [API encryption key](#api-encryption-key) is 32 random bytes in base64.
 Generate one in a laptop terminal:
@@ -107,9 +107,9 @@ done
 
 `-q` hides the warnings and some errors, so the loop runs a failed file again
 without it to print the cause, then stops. Without `-q`, expect warnings that
-do not fail the check: ESPHome recommends encryption over an OTA password, and
-the AcuRite file warns that GPIO5 is a strapping pin (a pin the chip reads at
-boot to choose its start-up mode).
+do not fail the check: the heat pump files warn that ESPHome recommends
+encryption over an OTA password, and the AcuRite file warns that GPIO5 is a
+strapping pin (a pin the chip reads at boot to choose its start-up mode).
 
 ## Flash a board over USB
 
