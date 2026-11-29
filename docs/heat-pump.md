@@ -197,13 +197,18 @@ master bedroom -3.0 °F), measured with the heads on their own sensors. From
 settle), each minute in Heat records the unit's own reading. On the first feed after an outage with a full hour of readings and a
 room reading that changed within 15 minutes, the mean of those readings minus
 the room reading is one sample. Heat gap moves 0.2 of the way toward it, and
-stays within 1.5 °F of `heat_gap_f`. A target change during the outage
-discards the readings. Heat gap survives a flash.
+stays within 1.5 °F of `heat_gap_f`. The sample is ignored when the room is
+more than 1 °F off the setpoint and the sample would move the shift the wrong
+way; Last gap sample shows it either way. A target change during the outage
+discards the readings. Heat gap survives a flash, and a reboot during an
+outage keeps the shifted target.
 
 The Overshoot guard switch (off by default, and only active while Room
 thermometer is on) stops a head that heats past the setpoint, the Remote
 setpoint (the target itself when no intent is known yet). It checks once a
-minute, and the 20 minutes below also count from a boot. A bedroom is never
+minute, and the 20 minutes below also count from a boot. Guard holding is on
+while it has the head off, and a setpoint changed in Home Assistant during a
+hold counts. A bedroom is never
 left cold: a hold ends in Heat unless the remote has set another mode.
 
 ```mermaid
@@ -246,8 +251,8 @@ on the remote during the reboot is kept.
 2. Flash the device again over Wi-Fi, as in
    [Tune the update interval](#tune-the-update-interval).
 3. Switch Room thermometer on and set the remote to the temperature you want
-   in the same minute. The switch is off after a flash until you turn it on,
-   and it keeps its state across restarts. Switching it off returns the unit
+   in the same minute. The switch is off after the first flash until you turn
+   it on, and it keeps its state across restarts. Switching it off returns the unit
    to its own sensor at once. Room thermometer in use turns on when the unit
    confirms it follows the feed.
 
