@@ -74,7 +74,7 @@ illustration of the format, not a real reading.
 3. Wait for your sensors to transmit.
 4. Note the `id` of each line that belongs to a sensor of yours. The first
    word of the line names the type: `Fridge`, `Freezer`, `Temperature`,
-   `Rainfall`, `Lightning`, `Notos 3in1`, `Iris 5in1`.
+   `Rainfall`, `Lightning`, `Notos 3in1`, `Iris 5in1`, `Atlas 7in1`.
 5. To match an ID to a temperature sensor, warm that sensor in your hand and
    watch which ID's temperature rises.
 
@@ -92,7 +92,8 @@ The current file lists three sensors:
 - `0x01ef`: temperature, battery, named Freezer in Home Assistant.
 
 Replace these IDs and names with yours. For each sensor, change the `device`
-value in both blocks, and rename the entities. The `device_id` lines place
+value in both blocks, rename the entities, and give each temperature and
+humidity entry a `timeout` filter. The `device_id` lines place
 entities in the "Kitchen Device" group; change the `areas` and `devices`
 block near the top if your sensors live elsewhere. The component's README
 shows entries for rain, wind, lightning and other sensor types.
@@ -113,12 +114,12 @@ Check the file after editing. Run this in a laptop terminal:
 
 ## Secrets
 
-The AcuRite bridge reads three keys from `secrets.yaml`, plus the shared Wi-Fi
+The AcuRite bridge reads two keys from `secrets.yaml`, plus the shared Wi-Fi
 keys. [Getting started](getting-started.md#fill-in-the-secrets) shows how to
 generate them.
 
-- `acurite_api_encryption_key`: Encrypts the link to Home Assistant.
-- `acurite_ota_password`: Protects Wi-Fi firmware updates.
+- `acurite_api_encryption_key`: Encrypts the link to Home Assistant and
+  Wi-Fi firmware updates.
 - `acurite_ap_password`: Protects the fallback Wi-Fi network.
 
 ## Flash and add to Home Assistant
@@ -138,14 +139,14 @@ generate them.
 
 ## Check it worked
 
-The device appears in Home Assistant under the area "Kitchen". Each sensor in
-the list shows a temperature entity, and the mini freezer sensor also shows
-humidity. A sensor's entity updates only when that sensor transmits.
+The device appears in Home Assistant under the area "Kitchen", with Uptime and
+Wi-Fi signal entities for the board. Each sensor in the list shows a
+temperature entity, and the mini freezer sensor also shows humidity. Such an
+entity updates when two readings in a row from its sensor agree, and reads
+unknown once no update has happened within the `timeout` the config gives it.
 
 Battery entities come from the `binary_sensor` block, for example
-"Refrigerator Sensor Battery Level". The component's README documents
-`battery_level` as a binary sensor. Which state means low is not stated there,
-so it is unverified here: compare against a sensor whose battery you know.
+"Refrigerator Sensor Battery Level". On means the battery is low.
 
 ## Troubleshooting
 
@@ -167,11 +168,13 @@ so it is unverified here: compare against a sensor whose battery you know.
 
 **Fix:** Fit the antenna. Move a sensor close to the board. Check the board is the 433 MHz variant.
 
-### Entities stay unavailable
+### A temperature or humidity entity reads unknown
 
-**Likely cause:** The IDs in the file do not match your sensors.
+**Likely cause:** The ID in the file does not match the sensor, or nothing has
+been decoded within the timeout: a weak battery, range or interference.
 
-**Fix:** Read the IDs from the log and edit the lists.
+**Fix:** Read the IDs from the log and edit the lists. If the ID is right,
+replace the sensor's battery or move the board.
 
 ### Readings drop out when Wi-Fi is busy
 

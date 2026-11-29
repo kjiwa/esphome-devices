@@ -36,7 +36,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret acurite_ota_password
+    encryption: {}
 
 wifi:
   ssid: !secret wifi_ssid
@@ -63,11 +63,25 @@ sx127x:
   bandwidth: 50_0kHz
   packet_mode: false
   bitsync: true
-  rx_floor: -90
+  rx_floor: -97
+  auto_cal: false
 
 remote_receiver:
   pin: ${remote_receiver_pin}
-  dump: all
+  filter: 3us
+  idle: 800us
+  rmt_symbols: 512
+  receive_symbols: 512
+  filter_symbols: 48
+
+# The decoder's README tunes this board with the receiver settings above and a
+# periodic image calibration, which needs standby.
+interval:
+  - interval: 5min
+    then:
+      - sx127x.set_mode_standby
+      - sx127x.run_image_cal
+      - sx127x.set_mode_rx
 
 external_components:
   - source: github://swoboda1337/acurite-esphome@592fa3ce5df931fd55b936f5ff7307159d7b0413
@@ -90,7 +104,15 @@ binary_sensor:
           name: "Freezer Sensor Battery Level"
           device_id: kitchen_device_id
 
+# The freezer's timeout is longer because its readings arrive less often.
 sensor:
+  - platform: uptime
+    name: Uptime
+
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+
   - platform: acurite
     devices:
       - device: 0x0e14
@@ -98,17 +120,25 @@ sensor:
           name: "Mini Freezer Temperature"
           device_id: kitchen_device_id
           force_update: true
+          filters:
+            - timeout: 30min
         humidity:
           name: "Mini Freezer Humidity"
           device_id: kitchen_device_id
           force_update: true
+          filters:
+            - timeout: 30min
       - device: 0x0376
         temperature:
           name: "Refrigerator Temperature"
           device_id: kitchen_device_id
           force_update: true
+          filters:
+            - timeout: 30min
       - device: 0x01ef
         temperature:
           name: "Freezer Temperature"
           device_id: kitchen_device_id
           force_update: true
+          filters:
+            - timeout: 3h
