@@ -179,7 +179,7 @@ so it is unverified here: compare against a sensor whose battery you know.
 
 **Fix:** Use a better 433 MHz antenna, as the component's README suggests.
 
-For `pip` errors on Python 3.15, see [Set up the project](getting-started.md#set-up-the-project).
+For `pip` errors on a new Python version, see [Set up the project](getting-started.md#set-up-the-project).
 
 ## Credits
 

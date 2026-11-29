@@ -314,7 +314,7 @@ configuration, except where the text reports a measurement.
 
 **Fix:** Connect with the value of `heatpump_ap_password` and set up Wi-Fi again, or correct `secrets.yaml` and flash over USB with the CN105 cable disconnected.
 
-For `pip` errors on Python 3.15, see [Set up the project](getting-started.md#set-up-the-project).
+For `pip` errors on a new Python version, see [Set up the project](getting-started.md#set-up-the-project).
 
 ## Credits
 
