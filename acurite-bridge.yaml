@@ -20,6 +20,7 @@ esphome:
     - id: kitchen_device_id
       name: "Kitchen Device"
       area_id: kitchen_area_id
+      relation: via
 
 esp32:
   board: ${esp32_board}

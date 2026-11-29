@@ -36,13 +36,13 @@ python3.14 -m venv .venv
 cp secrets.example.yaml secrets.yaml
 ```
 
-- ESPHome 2026.10.1, the version this repository pins, needs Python 3.12,
-  3.13 or 3.14. On Python 3.15 `pip install` fails with "No matching
-  distribution found for esphome==2026.10.1".
+- ESPHome 2026.11.0, the version this repository pins, needs Python 3.12,
+  3.13, 3.14 or 3.15. On Python 3.16 `pip install` fails with "No matching
+  distribution found for esphome==2026.11.0".
 - `python3.14` creates a private Python environment in `.venv`. Use
   `python3.12` or `python3.13` if that is what you have installed. Plain
-  `python3` works if `python3 --version` prints 3.12, 3.13 or 3.14.
-- `requirements.txt` installs ESPHome 2026.10.1: the version this repository
+  `python3` works if `python3 --version` prints 3.12, 3.13, 3.14 or 3.15.
+- `requirements.txt` installs ESPHome 2026.11.0: the version this repository
   was checked against.
 - `secrets.yaml` is ignored by git. It holds your passwords and keys.
 
