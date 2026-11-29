@@ -34,7 +34,7 @@ jobs:
       - name: Validate configurations
         run: |
           cp secrets.example.yaml secrets.yaml
-          for f in heatpump-*.yaml acurite-bridge.yaml; do esphome -q config "$f"; done
+          for f in heatpump-*.yaml acurite-bridge.yaml; do esphome -q config "$f" > /dev/null || { esphome config "$f"; exit 1; }; done
 
   privacy:
     uses: kjiwa/.github/.github/workflows/privacy.yml@main
