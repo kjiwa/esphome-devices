@@ -58,7 +58,7 @@ starts its fallback hotspot.
 
 - `wifi_ssid`, `wifi_password`: used by all devices. Your Wi-Fi name and password.
 - `heatpump_api_encryption_key`: used by heat pump controllers. Generated, see below.
-- `heatpump_ota_password`, `heatpump_ap_password`: used by heat pump controllers. Generated, see below.
+- `heatpump_ap_password`: used by heat pump controllers. Generated, see below.
 - `acurite_api_encryption_key`: used by AcuRite bridge. Generated, see below.
 - `acurite_ap_password`: used by AcuRite bridge. Generated, see below.
 
@@ -69,21 +69,20 @@ Generate one in a laptop terminal:
 head -c 32 /dev/urandom | base64 | tr '+/' 'ab'
 ```
 
-An OTA password and a fallback access point password are 20 random letters
-and digits. Generate one in a laptop terminal:
+A fallback access point password is 20 random letters and digits. Generate one in a laptop terminal:
 
 ```sh
 LC_ALL=C tr -dc A-Za-z0-9 < /dev/urandom | head -c 20; echo
 ```
 
 Paste each output into `secrets.yaml`, one value per key. All heat pump
-controllers share one set of three keys. For a device that is already in Home
+controllers share one set of two keys. For a device that is already in Home
 Assistant, keep its existing API encryption key, or enter the new key again
 in Home Assistant. To rotate a value, generate a new one and flash the
-device again. A changed OTA password may need a USB flash
-first (unverified). The AcuRite bridge updates over Wi-Fi with its API
-encryption key: to change that key, add `old_key:` with the previous value
-under `encryption:` in the file's `ota:` block for that one install.
+device again. Wi-Fi updates use the API encryption key. To change it, keep the
+previous value in `secrets.yaml` under another name, add `old_key: !secret`
+with that name under `ota:` `encryption:` for that one install, then remove
+both. For heat pumps that block is in `packages/heatpump.yaml`.
 
 ## Check a device file
 
@@ -108,10 +107,9 @@ done
 ```
 
 `-q` hides the warnings and some errors, so the loop runs a failed file again
-without it to print the cause, then stops. Without `-q`, expect warnings that
-do not fail the check: the heat pump files warn that ESPHome recommends
-encryption over an OTA password, and the AcuRite file warns that GPIO5 is a
-strapping pin (a pin the chip reads at boot to choose its start-up mode).
+without it to print the cause, then stops. Without `-q`, expect a warning that
+does not fail the check: the AcuRite file warns that GPIO5 is a strapping pin
+(a pin the chip reads at boot to choose its start-up mode).
 
 ## Flash a board over USB
 

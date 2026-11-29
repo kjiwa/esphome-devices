@@ -15,6 +15,14 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name} (${area})
   area: ${area}
+  on_boot:
+    priority: -100
+    then:
+      # A restored gap outlives a changed heat_gap_f.
+      - lambda: |-
+          float low_f = ${heat_gap_f} - ${gap_drift_limit_f};
+          float high_f = ${heat_gap_f} + ${gap_drift_limit_f};
+          id(learned_gap_heat_f) = std::min(std::max(id(learned_gap_heat_f), low_f), high_f);
 
 esp32:
   board: ${board}
@@ -37,7 +45,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret heatpump_ota_password
+    encryption: {}
 
 wifi:
   ssid: !secret wifi_ssid
@@ -53,7 +61,8 @@ external_components:
   - source:
       type: git
       url: https://github.com/echavet/MitsubishiCN105ESPHome
-      ref: 2026.11.1
+      # Tag 2026.11.1.
+      ref: cdcfc7545df61cab63420eb5a14dbbcb0c084fa4
 
 uart:
   id: HP_UART
@@ -149,6 +158,11 @@ globals:
     type: uint32_t
     initial_value: "0"
 
+  - id: last_gap_sample_f
+    type: float
+    restore_value: true
+    initial_value: NAN
+
   - id: room_changed_at
     type: uint32_t
     initial_value: "0"
@@ -206,16 +220,35 @@ sensor:
     update_interval: 60s
     lambda: return id(learned_gap_heat_f);
 
+  # The latest outage sample, whether or not it moved the gap.
+  - platform: template
+    name: Last gap sample
+    entity_category: diagnostic
+    unit_of_measurement: "°F"
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: return id(last_gap_sample_f);
+
+binary_sensor:
+  - platform: template
+    name: Guard holding
+    entity_category: diagnostic
+    lambda: return id(guard_holding);
+
 # Runs on the unit's own sensor after fallback_ms without a send. In Heat the
 # target then drops by the learned gap, because the own sensor reads that far
-# below the room. Outside Heat nothing is shifted and the target is not tracked.
-# Turning the Room thermometer switch off restores the target and stops shifting.
+# below the room. A shift in place at a reboot stays until the first send.
+# Outside Heat nothing is shifted, and the target is tracked only during a guard
+# hold. Turning the Room thermometer switch off restores the target and stops
+# shifting.
 script:
   - id: sync_setpoint
     mode: single
     then:
       - lambda: |-
-          if (id(hp).mode != climate::CLIMATE_MODE_HEAT) return;
+          // A setpoint changed during a hold decides when the hold ends.
+          bool held_off = id(guard_holding) && id(hp).mode == climate::CLIMATE_MODE_OFF;
+          if (id(hp).mode != climate::CLIMATE_MODE_HEAT && !held_off) return;
           float observed_f = std::round(id(hp).target_temperature * 9.0 / 5.0 + 32);
           if (std::isnan(observed_f)) return;
           if (std::isnan(id(intent_setpoint_f)) || observed_f != id(written_target_f)) {
@@ -225,8 +258,9 @@ script:
           }
       - lambda: |-
           if (id(hp).mode != climate::CLIMATE_MODE_HEAT || std::isnan(id(intent_setpoint_f))) return;
+          bool kept_at_boot = id(last_send_ms) == 0 && id(written_target_f) != id(intent_setpoint_f);
           bool shifted = id(use_room_temperature).state &&
-                         millis() - id(last_send_ms) >= ${fallback_ms};
+                         (kept_at_boot || millis() - id(last_send_ms) >= ${fallback_ms});
           // The unit accepts 61 F and above.
           float target_f = shifted ? std::max(61.0f, std::round(id(intent_setpoint_f) + id(learned_gap_heat_f)))
                                    : id(intent_setpoint_f);
@@ -241,6 +275,8 @@ script:
 # The first send after an outage, with a full hour of own-sensor readings and a
 # fresh room reading, moves the learned gap a fraction of the way toward the
 # measured difference, within gap_drift_limit_f of the configured heat_gap_f.
+# A sample is ignored when it moves the gap against the room's error, or when the
+# shifted target sat at the unit's 61 F floor.
 interval:
   - interval: 1min
     then:
@@ -259,6 +295,13 @@ interval:
                 for (float reading_f : id(outage_readings_f)) sum_f += reading_f;
                 float room_f = id(room_temperature).state * 9.0 / 5.0 + 32;
                 float sample_f = sum_f / ${sample_minutes} - room_f;
+                id(last_gap_sample_f) = sample_f;
+                // A sample that moves the shift against the room's error came from a head
+                // that was not regulating.
+                if (std::round(id(intent_setpoint_f) + id(learned_gap_heat_f)) < 61) return;
+                float error_f = room_f - id(intent_setpoint_f);
+                if ((error_f > 1 && sample_f > id(learned_gap_heat_f)) ||
+                    (error_f < -1 && sample_f < id(learned_gap_heat_f))) return;
                 float learned_f = id(learned_gap_heat_f) + ${gap_learn_rate} * (sample_f - id(learned_gap_heat_f));
                 float low_f = ${heat_gap_f} - ${gap_drift_limit_f};
                 float high_f = ${heat_gap_f} + ${gap_drift_limit_f};
